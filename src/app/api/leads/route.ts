@@ -81,5 +81,5 @@ export async function POST(req: Request) {
 /** Status check for go-live: shows which delivery channels are switched on (never shows keys). */
 export async function GET() {
   const c = channels();
-  return NextResponse.json({ email: c.email, webhook: c.webhook, ready: c.email || c.webhook });
+  return NextResponse.json({ formspree: c.formspree, email: c.email, webhook: c.webhook, ready: c.formspree || c.email || c.webhook });
 }
