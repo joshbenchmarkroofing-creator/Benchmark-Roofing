@@ -16,6 +16,13 @@ export type Attachment = { filename: string; contentType: string; content: Buffe
  *                       "Benchmark Roofing <leads@DOMAIN>", where DOMAIN comes from NEXT_PUBLIC_SITE_URL / site.url
  *    LEAD_SEND_CONFIRMATION  "true" to email the homeowner a confirmation
  *
+ *  FORMSPREE (https://formspree.io — simplest; free plan, no domain setup)
+ *    FORMSPREE_ENDPOINT  Optional override of DEFAULT_FORMSPREE_ENDPOINT below, e.g.
+ *                        "https://formspree.io/f/abcdwxyz" (the bare form ID also works),
+ *                        or "off". Photos aren't sent:
+ *                        file uploads need a paid Formspree plan, so the lead notes
+ *                        how many photos the homeowner attached.
+ *
  *  WEBHOOK (Zapier, Make, n8n, a CRM such as JobNimbus/AccuLynx/HubSpot, Google Sheets via Apps Script…)
  *    LEAD_WEBHOOK_URL     HTTPS endpoint that accepts JSON
  *    LEAD_WEBHOOK_SECRET  Optional; sent as the X-Webhook-Secret header
@@ -30,7 +37,22 @@ export function emailFrom() {
   return `Benchmark Roofing <leads@${host}>`;
 }
 
+/**
+ * Benchmark's Formspree form. Used when FORMSPREE_ENDPOINT isn't set, so leads work
+ * without any hosting settings. Set FORMSPREE_ENDPOINT to override it, or set it
+ * to "off" to switch Formspree off.
+ */
+const DEFAULT_FORMSPREE_ENDPOINT = "https://formspree.io/f/xwlbqzlg";
+
+/** The Formspree endpoint as a full URL. Accepts the full endpoint or just the form ID. */
+function formspreeUrl() {
+  const v = process.env.FORMSPREE_ENDPOINT?.trim() || DEFAULT_FORMSPREE_ENDPOINT;
+  if (v.toLowerCase() === "off") return "";
+  return /^https?:\/\//i.test(v) ? v : `https://formspree.io/f/${v.replace(/^\/?(f\/)?/, "")}`;
+}
+
 export const channels = () => ({
+  formspree: Boolean(formspreeUrl()),
   email: Boolean(process.env.RESEND_API_KEY?.trim() && process.env.LEAD_EMAIL_TO?.trim()),
   webhook: Boolean(process.env.LEAD_WEBHOOK_URL),
   devLog: process.env.NODE_ENV !== "production",
@@ -95,6 +117,20 @@ async function sendEmail(lead: Lead, files: Attachment[]) {
   }
 }
 
+async function sendFormspree(lead: Lead, files: Attachment[]) {
+  const subject = `${lead.type === "inspection" ? "Inspection request" : "New estimate request"}: ${lead.name} (${lead.zip})`;
+  const fields: Record<string, string> = Object.fromEntries(rows(lead));
+  if (files.length) {
+    fields["Photos"] = `The homeowner attached ${files.length} photo(s) on the website. Photos can't come through this form service, so ask them to text or email them.`;
+  }
+  const res = await fetch(formspreeUrl(), {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ ...fields, email: lead.email, _replyto: lead.email, _subject: subject }),
+  });
+  if (!res.ok) throw new Error(`Formspree ${res.status}: ${await res.text()}`);
+}
+
 async function sendWebhook(lead: Lead, files: Attachment[]) {
   const res = await fetch(process.env.LEAD_WEBHOOK_URL!, {
     method: "POST",
@@ -118,13 +154,14 @@ async function writeDevLog(lead: Lead, files: Attachment[]) {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   await fs.writeFile(path.join(dir, `${stamp}.json`), JSON.stringify({ lead, photos: files.map((f) => f.filename) }, null, 2));
   for (const f of files) await fs.writeFile(path.join(dir, `${stamp}-${f.filename.replace(/[^\w.-]/g, "_")}`), f.content);
-  console.info(`[leads] DEV: saved lead to .leads/${stamp}.json (configure RESEND_* or LEAD_WEBHOOK_URL to deliver for real)`);
+  console.info(`[leads] DEV: saved lead to .leads/${stamp}.json (configure FORMSPREE_ENDPOINT, RESEND_* or LEAD_WEBHOOK_URL to deliver for real)`);
 }
 
 /** Delivers to every configured channel. Succeeds if at least one channel succeeds. */
 export async function deliverLead(lead: Lead, files: Attachment[]) {
   const c = channels();
   const jobs: { name: string; run: () => Promise<void> }[] = [];
+  if (c.formspree) jobs.push({ name: "formspree", run: () => sendFormspree(lead, files) });
   if (c.email) jobs.push({ name: "email", run: () => sendEmail(lead, files) });
   if (c.webhook) jobs.push({ name: "webhook", run: () => sendWebhook(lead, files) });
   if (!jobs.length && c.devLog) jobs.push({ name: "dev-log", run: () => writeDevLog(lead, files) });
