@@ -1,0 +1,219 @@
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/instrument-sans/index.css";
+@import "tailwindcss";
+
+/*
+ * Benchmark Roofing design system
+ * Copper, black and gray. Near-black bands carry the photography, cool gray
+ * panels hold the detail, and copper (like flashing and standing seam) is
+ * reserved for actions and highlights.
+ * Display: Archivo, set expanded and tight. Body: Instrument Sans.
+ */
+@theme {
+  --color-ink: #0e0f11;
+  --color-ink-2: #17191c;
+  --color-ink-3: #24272b;
+  --color-slate: #555b62;
+  --color-slate-light: #8b9198;
+  --color-mist: #eceef0;
+  --color-mist-2: #dde0e3;
+  --color-paper: #ffffff;
+  /* Copper: accessible on white (5.4:1) for buttons and text; light copper on black (7.6:1). */
+  --color-copper: #9c5a26;
+  --color-copper-dark: #7a431a;
+  --color-copper-light: #d99559;
+  --color-copper-soft: #f5ebe2;
+  --color-ridge: #4a5157;
+  --color-success: #2f6b4b;
+  --color-danger: #a23b2c;
+
+  --font-display: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-fade-up: fade-up 0.9s var(--ease-out-expo) both;
+  --animate-ken: ken 18s ease-out both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes ken {
+    from { transform: scale(1.08); }
+    to { transform: scale(1); }
+  }
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01";
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+p { text-wrap: pretty; }
+
+/* Container with safe-area aware gutters */
+.container-x {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 768px) {
+  .container-x {
+    padding-left: max(2rem, env(safe-area-inset-left, 0px));
+    padding-right: max(2rem, env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Roofline motif: a thin pitched rule used as a section divider */
+.roofline {
+  height: 14px;
+  background:
+    linear-gradient(to bottom right, transparent calc(50% - 1px), currentColor calc(50% - 1px), currentColor calc(50% + 0.5px), transparent calc(50% + 0.5px)) left / 50% 100% no-repeat,
+    linear-gradient(to bottom left, transparent calc(50% - 1px), currentColor calc(50% - 1px), currentColor calc(50% + 0.5px), transparent calc(50% + 0.5px)) right / 50% 100% no-repeat;
+}
+
+/* Subtle shingle course texture for charcoal bands */
+.courses {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 27px,
+    rgb(255 255 255 / 0.035) 27px 28px
+  );
+}
+
+/* Focus states */
+:focus-visible {
+  outline: 2px solid var(--color-copper);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Reveal-on-scroll. Content is visible without JS; the .js class opts in. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Native horizontal scrollers */
+.snap-row {
+  display: grid;
+  grid-auto-flow: column;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.snap-row::-webkit-scrollbar { display: none; }
+.snap-row > * { scroll-snap-align: start; min-width: 0; }
+
+/* Form controls */
+.field {
+  width: 100%;
+  border: 1px solid var(--color-mist-2);
+  background: var(--color-paper);
+  border-radius: 0.5rem;
+  padding: 0.8rem 0.9rem;
+  font-size: 1rem;
+  color: var(--color-ink);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field:hover { border-color: var(--color-slate-light); }
+.field:focus { outline: none; border-color: var(--color-copper); box-shadow: 0 0 0 3px rgb(156 90 38 / 0.2); }
+.field[aria-invalid="true"] { border-color: var(--color-danger); }
+select.field { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235b6770' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.9rem center; padding-right: 2.4rem; }
+
+input[type="range"].range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(to right, var(--color-copper) var(--fill, 50%), var(--color-mist-2) var(--fill, 50%));
+  border-radius: 999px;
+}
+input[type="range"].range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--color-paper);
+  border: 2px solid var(--color-copper);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  cursor: grab;
+}
+input[type="range"].range::-moz-range-thumb {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--color-paper);
+  border: 2px solid var(--color-copper);
+  cursor: grab;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .js [data-reveal] { opacity: 1; transform: none; }
+}
+
+/* Scroll-pinned roof illustration owns the screen on phones */
+html.rx-pinned .mobile-cta { transform: translateY(100%); }
+
+/* Copper metallic accents */
+.copper-text {
+  background: linear-gradient(100deg, #f0c08e 0%, #d99559 35%, #b87333 65%, #e7b27c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.copper-rule {
+  height: 2px;
+  background: linear-gradient(90deg, #7a431a, #d99559 40%, #f0c08e 55%, #b87333 75%, transparent);
+}
+.copper-sheen {
+  background: linear-gradient(135deg, #b87333 0%, #9c5a26 45%, #7a431a 100%);
+}
