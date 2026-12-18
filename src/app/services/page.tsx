@@ -68,7 +68,7 @@ export default function ServicesPage() {
             <ButtonLink href="/materials" arrow>Open the material selector</ButtonLink>
           </div>
           <ul className="mt-14 grid gap-4 md:grid-cols-3">
-            {materials.filter((m) => ifMetal(["architectural", "exposed-metal", "standing-seam"], ["three-tab", "architectural", "designer"]).includes(m.id)).map((m, i) => (
+            {materials.filter((m) => ifMetal(["architectural", "exposed-metal", "standing-seam"], ["architectural", "designer"]).includes(m.id)).map((m, i) => (
               <li key={m.id} className="overflow-hidden rounded-3xl ring-1 ring-ink/10" data-reveal style={{ ["--reveal-delay" as string]: `${i * 80}ms` }}>
                 <div className="relative aspect-[16/10]">
                   <Img name={m.image} sizes="(min-width:768px) 33vw, 100vw" />
