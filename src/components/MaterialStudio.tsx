@@ -145,7 +145,7 @@ export function MaterialStudio({ initial = "architectural" as MaterialId }) {
             </div>
             <div>
               <dt className="text-xs text-slate">Sample installed price</dt>
-              <dd className="font-semibold tabular">{usd(price.low)}–{usd(price.high)} /sq</dd>
+              <dd className="font-semibold tabular">{price.low === price.high ? `From ${usd(price.low)}` : `${usd(price.low)}–${usd(price.high)}`} /sq</dd>
             </div>
           </dl>
           <div className="mt-5 flex flex-wrap gap-2">
@@ -169,7 +169,7 @@ const allQuestions = [
     id: "priority",
     q: "What matters most to you?",
     options: [
-      { label: "Lowest upfront cost", scores: { "three-tab": 3, architectural: 2, "exposed-metal": 1 } },
+      { label: "Lowest upfront cost", scores: { architectural: 3, "exposed-metal": 1 } },
       { label: "Best overall value", scores: { architectural: 3, "exposed-metal": 2, designer: 1 } },
       { label: "Longest lifespan", scores: { "standing-seam": 3, "exposed-metal": 2, designer: 1 } },
       { label: "A standout look", scores: { designer: 3, "standing-seam": 3, architectural: 1 } },
@@ -179,7 +179,7 @@ const allQuestions = [
     id: "stay",
     q: "How long will you own this home?",
     options: [
-      { label: "Under 5 years", scores: { "three-tab": 2, architectural: 3 } },
+      { label: "Under 5 years", scores: { architectural: 3 } },
       { label: "5 to 15 years", scores: { architectural: 3, designer: 2, "exposed-metal": 2 } },
       { label: "15+ years / forever", scores: { "standing-seam": 3, "exposed-metal": 2, designer: 2 } },
     ],
@@ -358,7 +358,7 @@ export function MaterialCompare() {
             <th scope="row" className="p-5 font-medium text-slate">Sample installed price</th>
             {cols.map((m, i) => (
               <td key={i} className="p-5 font-semibold tabular">
-                {usd(pricing.perSquare[m.id].low)}–{usd(pricing.perSquare[m.id].high)}
+                {pricing.perSquare[m.id].low === pricing.perSquare[m.id].high ? `From ${usd(pricing.perSquare[m.id].low)}` : `${usd(pricing.perSquare[m.id].low)}–${usd(pricing.perSquare[m.id].high)}`}
                 <span className="block text-xs font-normal text-slate">per square (100 sq ft)</span>
               </td>
             ))}

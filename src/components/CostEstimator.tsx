@@ -127,7 +127,6 @@ export function CostEstimator() {
   const matName = materials.find((m) => m.id === material)!.name;
   const summary = `Estimator: ${matName}, ~${result.squares.toFixed(1)} squares, ${pricing.pitch[pitch].label.split(" (")[0]} pitch, ${pricing.complexity[complexity].label.split(" (")[0]} roof, ${layers} layer(s). Sample range ${usd(result.low)}–${usd(result.high)}.`;
   const serviceFor: Record<MaterialId, string> = {
-    "three-tab": "Roof replacement",
     architectural: "Architectural shingles",
     designer: "Architectural shingles",
     "exposed-metal": "Metal roofing",
