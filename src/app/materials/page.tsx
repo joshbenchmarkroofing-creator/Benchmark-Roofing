@@ -10,7 +10,7 @@ import { CTABand } from "@/components/CTABand";
 export const metadata = pageMetadata({
   title: "Roofing Materials & Color Options",
   description:
-    ifMetal("Compare architectural shingles, designer shingles, exposed-fastener metal and standing seam roofing.", "Compare 3-tab, architectural and designer shingles.") + " Preview roof colors on a house, compare lifespans and sample prices, and find the right roof for your North Georgia home.",
+    ifMetal("Compare architectural shingles, designer shingles, exposed-fastener metal and standing seam roofing.", "Compare architectural and designer shingles.") + " Preview roof colors on a house, compare lifespans and sample prices, and find the right roof for your North Georgia home.",
   path: "/materials",
 });
 
