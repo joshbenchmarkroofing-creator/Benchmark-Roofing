@@ -14,8 +14,8 @@ export const pricing = {
 
   /** Installed price per square, including standard tear-off of one layer. */
   perSquare: {
-    "three-tab": { low: 420, high: 540 },
-    architectural: { low: 480, high: 660 },
+    /** Starting price only (per Josh). Low and high are the same until a top price is set. */
+    architectural: { low: 380, high: 380 },
     designer: { low: 700, high: 1000 },
     "exposed-metal": { low: 650, high: 920 },
     "standing-seam": { low: 1100, high: 1600 },

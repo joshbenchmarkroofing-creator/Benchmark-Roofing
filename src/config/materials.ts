@@ -7,7 +7,7 @@ import type { ImageKey } from "./images";
  * guidance (1 = lowest, 5 = highest) and should be reviewed by the owner.
  * Lifespans are typical ranges, not warranties.
  */
-export type MaterialId = "three-tab" | "architectural" | "designer" | "exposed-metal" | "standing-seam";
+export type MaterialId = "architectural" | "designer" | "exposed-metal" | "standing-seam";
 
 export type Material = {
   id: MaterialId;
@@ -34,20 +34,6 @@ export const ratingLabels: Record<keyof Material["ratings"], string> = {
 };
 
 const allMaterials: Material[] = [
-  {
-    id: "three-tab",
-    name: "3-Tab Asphalt Shingles",
-    family: "shingle",
-    summary: "Flat, single-layer shingles. The lowest upfront cost, often chosen for rentals or quick sales.",
-    image: "ridgeCloseup",
-    lifespan: "15–20 years",
-    ratings: { durability: 2, wind: 2, curbAppeal: 2, energy: 2, maintenance: 3, value: 3 },
-    costTier: 1,
-    bestFor: ["Rental properties", "Preparing a home for sale", "Tight budgets"],
-    considerations: ["Shorter lifespan", "Lower wind ratings", "Fewer color choices; being phased out by many makers"],
-    serviceSlug: "roof-replacement",
-    colors: ["charcoal", "weathered-wood", "pewter", "hickory"],
-  },
   {
     id: "architectural",
     name: "Architectural Shingles",
